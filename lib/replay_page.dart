@@ -74,7 +74,7 @@ class _ReplayPageState extends State<ReplayPage> {
 
     try {
       var data = await ApiClient.apiGet(
-        baseUrl: 'pac-tensioncare-storage.nbg1.your-objectstorage.com',
+        baseUrl: 'pac-tensioncare-storage.s3.eu-central-1.amazonaws.com',
         urlExtension: '/${widget.videoId}/data.tcrp',
         rawBytes: true,
       );
@@ -109,7 +109,7 @@ class _ReplayPageState extends State<ReplayPage> {
       if (recording!.hasVideo && _videoExists) {
         setState(() {
           _videoController = VideoPlayerController.networkUrl(
-            Uri.parse('https://pac-tensioncare-storage.nbg1.your-objectstorage.com/${widget.videoId}/video_raw.mp4'),
+            Uri.parse('https://pac-tensioncare-storage.s3.eu-central-1.amazonaws.com/${widget.videoId}/video_raw.mp4'),
           );
 
           _videoController?.initialize().then((value) {
@@ -349,7 +349,7 @@ class _ReplayPageState extends State<ReplayPage> {
     }
 
 
-    var url = 'https://pac-tensioncare-storage.nbg1.your-objectstorage.com/${widget.videoId}/video_overlay.mp4';
+    var url = 'https://pac-tensioncare-storage.s3.eu-central-1.amazonaws.com/${widget.videoId}/video_overlay.mp4';
 
     // Holt direkt einen Blob (ResponseType 'blob' ist wichtig)
     final req = await html.HttpRequest.request(
@@ -537,7 +537,7 @@ class _ReplayPageState extends State<ReplayPage> {
   }
 
   Future<bool> checkIfFileExists(String videoId) async {
-    final url = 'https://pac-tensioncare-storage.nbg1.your-objectstorage.com/$videoId/video_overlay.mp4';
+    final url = 'https://pac-tensioncare-storage.s3.eu-central-1.amazonaws.com/$videoId/video_overlay.mp4';
     final response = await http.head(Uri.parse(url));
 
     if (response.statusCode == 200) {
@@ -548,7 +548,7 @@ class _ReplayPageState extends State<ReplayPage> {
   }
 
   Future<bool> checkIfVideoExists(String videoId) async {
-    final url = 'https://pac-tensioncare-storage.nbg1.your-objectstorage.com/$videoId/video_raw.mp4';
+    final url = 'https://pac-tensioncare-storage.s3.eu-central-1.amazonaws.com/$videoId/video_raw.mp4';
     final response = await http.head(Uri.parse(url));
 
     if (response.statusCode == 200) {
