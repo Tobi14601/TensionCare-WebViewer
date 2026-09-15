@@ -57,6 +57,8 @@ class _ReplayPageState extends State<ReplayPage> {
   var _showVideoForceLive = true;
   var _checkingExists = false;
 
+  var _videoExists = false;
+
   @override
   void initState() {
     _loadData();
@@ -67,6 +69,8 @@ class _ReplayPageState extends State<ReplayPage> {
     setState(() {
       loading = true;
     });
+
+    var existsFuture = checkIfVideoExists(widget.videoId);
 
     try {
       var data = await ApiClient.apiGet(
@@ -100,7 +104,9 @@ class _ReplayPageState extends State<ReplayPage> {
         }
       }
 
-      if (recording!.hasVideo) {
+      _videoExists = await existsFuture;
+
+      if (recording!.hasVideo && _videoExists) {
         setState(() {
           _videoController = VideoPlayerController.networkUrl(
             Uri.parse('https://pac-tensioncare-storage.nbg1.your-objectstorage.com/${widget.videoId}/video_raw.mp4'),
@@ -532,6 +538,17 @@ class _ReplayPageState extends State<ReplayPage> {
 
   Future<bool> checkIfFileExists(String videoId) async {
     final url = 'https://pac-tensioncare-storage.nbg1.your-objectstorage.com/$videoId/video_overlay.mp4';
+    final response = await http.head(Uri.parse(url));
+
+    if (response.statusCode == 200) {
+      return true;
+    }
+
+    return false;
+  }
+
+  Future<bool> checkIfVideoExists(String videoId) async {
+    final url = 'https://pac-tensioncare-storage.nbg1.your-objectstorage.com/$videoId/video_raw.mp4';
     final response = await http.head(Uri.parse(url));
 
     if (response.statusCode == 200) {
